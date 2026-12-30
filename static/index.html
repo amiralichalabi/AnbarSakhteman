@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه مدیریت انبار کارگاه ساختمان</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <meta name="theme-color" content="#0F172A" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --navy: #0F172A;
+      --navy-soft: #1E293B;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --green: #16A34A;
+      --green-dark: #15803D;
+      --green-soft: #DCFCE7;
+      --orange: #EA580C;
+      --orange-dark: #C2410C;
+      --orange-soft: #FFEDD5;
+      --blue: #2563EB;
+      --blue-soft: #DBEAFE;
+      --red: #DC2626;
+      --red-soft: #FEE2E2;
+      --radius: 16px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', 'Tahoma', 'Segoe UI', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Login Screen */
+    #login-screen {
+      position: fixed; inset: 0; background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #0F172A 100%);
+      display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px;
+    }
+    .login-card {
+      background: #fff; width: 100%; max-width: 410px; border-radius: 22px; padding: 32px 28px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.35); text-align: center;
+    }
+    .login-badge {
+      width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 14px;
+      background: linear-gradient(135deg, #16A34A, #EA580C); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800;
+    }
+    .login-card h1 { font-size: 20px; margin-bottom: 6px; color: var(--navy); }
+    .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+    .login-card .field { text-align: right; margin-bottom: 14px; }
+    .login-card label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .login-card input {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 14px;
+    }
+    .login-card input:focus { outline: none; border-color: var(--blue); }
+    .login-hint { margin-top: 14px; font-size: 12px; color: var(--muted); background: #F8FAFC; padding: 10px; border-radius: 10px; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 900; background: var(--surface); border-bottom: 1px solid var(--border);
+      height: 64px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.04);
+    }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .hamburger-btn {
+      width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #F8FAFC; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: var(--navy); transition: 0.2s;
+    }
+    .hamburger-btn:hover { background: var(--navy); color: #fff; }
+    .brand-title { font-weight: 800; font-size: 16px; color: var(--navy); }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .date-pill {
+      background: #F1F5F9; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--navy-soft);
+    }
+    .user-pill {
+      background: var(--blue-soft); color: #1D4ED8; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+
+    /* Right-Side Hamburger Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 1000;
+      opacity: 0; pointer-events: none; transition: 0.25s;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: -300px; width: 280px; height: 100vh; background: var(--navy); color: #fff;
+      z-index: 1100; transition: 0.28s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column;
+      box-shadow: -8px 0 30px rgba(0,0,0,0.25);
+    }
+    .drawer.open { right: 0; }
+    .drawer-head {
+      padding: 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-nav { flex: 1; padding: 14px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px;
+      color: #CBD5E1; cursor: pointer; border: none; background: transparent; width: 100%;
+      text-align: right; font-size: 14px; font-weight: 600; transition: 0.18s;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-item.active { background: linear-gradient(90deg, #2563EB, #1D4ED8); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
+    .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+    .drawer-foot { padding: 14px; border-top: 1px solid rgba(255,255,255,0.1); }
+
+    /* Main Layout */
+    .main-container { max-width: 1420px; margin: 0 auto; padding: 20px 16px 48px; }
+    .tab-page { display: none; animation: fadeIn 0.2s ease; }
+    .tab-page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Common UI Components */
+    .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .page-header h2 { font-size: 20px; font-weight: 800; color: var(--navy); }
+    .card {
+      background: var(--surface); border-radius: var(--radius); padding: 20px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border-radius: 12px; border: none; cursor: pointer;
+      font-size: 13px; font-weight: 700; transition: 0.18s; text-decoration: none;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #1D4ED8; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-orange:hover { background: var(--orange-dark); }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-soft { background: #F1F5F9; color: var(--navy); border: 1px solid var(--border); }
+    .btn-soft:hover { background: #E2E8F0; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-card {
+      background: var(--surface); border-radius: var(--radius); padding: 18px; border: 1px solid var(--border);
+      box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; border-right: 5px solid var(--blue);
+    }
+    .kpi-card.green { border-right-color: var(--green); }
+    .kpi-card.orange { border-right-color: var(--orange); }
+    .kpi-card.red { border-right-color: var(--red); }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 26px; font-weight: 800; color: var(--navy); }
+    .kpi-sub { font-size: 11px; color: var(--muted); }
+
+    /* Charts (100% Offline Bar Charts) */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+    .bar-row { margin-bottom: 11px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    .bar-track { height: 11px; background: #F1F5F9; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+    /* Mode Selector for Low-Literacy Friendly Entry */
+    .mode-switcher { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .mode-btn {
+      padding: 16px; border-radius: 16px; border: 2px solid var(--border); background: #fff; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; transition: 0.2s;
+    }
+    .mode-btn .big { font-size: 17px; font-weight: 800; }
+    .mode-btn .small { font-size: 12px; color: var(--muted); }
+    .mode-btn.in.active { border-color: var(--green); background: var(--green-soft); color: #14532D; }
+    .mode-btn.out.active { border-color: var(--orange); background: var(--orange-soft); color: #9A3412; }
+
+    /* Form Grid */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 12.5px; font-weight: 700; color: var(--navy-soft); display: flex; align-items: center; justify-content: space-between; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 11px;
+      font-size: 13.5px; background: #fff; transition: 0.15s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+    .field-green input { background: #F0FDF4; border-color: #86EFAC; color: #14532D; font-weight: 700; }
+    .field-orange input { background: #FFF7ED; border-color: #FDBA74; color: #9A3412; font-weight: 700; }
+    .input-with-btn { display: flex; gap: 6px; }
+    .input-with-btn select { flex: 1; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 960px; }
+    th {
+      background: var(--navy-soft); color: #fff; padding: 11px 10px; font-weight: 700; text-align: center; white-space: nowrap;
+    }
+    th.col-green { background: #1B5E20; }
+    th.col-orange { background: #D84315; }
+    td { padding: 10px 9px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
+    tr:nth-child(even) td { background: #F8FAFC; }
+    td.col-green { background: #E8F5E9 !important; color: #14532D; font-weight: 700; white-space: nowrap; }
+    td.col-orange { background: #FFF3E0 !important; color: #9A3412; font-weight: 700; white-space: nowrap; }
+    tr.voided td { opacity: 0.55; text-decoration: line-through; background: #FEE2E2 !important; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .badge-green { background: var(--green-soft); color: #15803D; }
+    .badge-orange { background: var(--orange-soft); color: #C2410C; }
+    .badge-red { background: var(--red-soft); color: #B91C1C; }
+    .badge-blue { background: var(--blue-soft); color: #1D4ED8; }
+
+    /* Filter Bar */
+    .filter-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .filter-bar input, .filter-bar select { padding: 9px 10px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 12.5px; }
+
+    /* Sub-tabs */
+    .subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .subtab-btn {
+      padding: 9px 16px; border-radius: 11px; border: 1.5px solid var(--border); background: #fff;
+      font-size: 13px; font-weight: 700; cursor: pointer; color: var(--muted);
+    }
+    .subtab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    /* Jalali Calendar */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-head { text-align: center; font-size: 12px; font-weight: 700; padding: 8px; background: #E2E8F0; border-radius: 9px; }
+    .cal-day {
+      min-height: 76px; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 6px; cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cal-day:hover { border-color: var(--blue); background: #F8FAFC; }
+    .cal-day.today { border-color: var(--blue); background: #EFF6FF; }
+    .cal-day.selected { border-color: var(--navy); box-shadow: 0 0 0 2px rgba(15,23,42,0.2); }
+    .cal-day-num { font-size: 13px; font-weight: 800; }
+    .cal-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot-in { background: var(--green); }
+    .dot-out { background: var(--orange); }
+    .dot-loan { background: var(--red); }
+    .dot-ev { background: var(--blue); }
+
+    /* Cards Grid for Contacts & Notes */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .mini-card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 15px;
+      display: flex; flex-direction: column; gap: 8px; position: relative;
+    }
+    .mini-card.pinned { border-color: #F59E0B; background: #FFFBEB; }
+
+    /* Chips for Dropdown Management */
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px; background: #F1F5F9; border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    }
+    .chip button {
+      border: none; background: #FEE2E2; color: #B91C1C; width: 20px; height: 20px; border-radius: 50%;
+      cursor: pointer; font-weight: 800; line-height: 1;
+    }
+
+    /* Checkboxes Grid in Admin */
+    .perm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; background: #F8FAFC; padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+    .perm-item { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; left: 20px; background: var(--navy); color: #fff; padding: 12px 18px;
+      border-radius: 12px; font-size: 13px; font-weight: 600; z-index: 3000; display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    /* Official PDF Print View */
+    #print-header, #print-footer { display: none; }
+    @media print {
+      body { background: #fff; }
+      .topbar, .drawer, .drawer-backdrop, .no-print, .subtabs, .filter-bar, .page-header button { display: none !important; }
+      .main-container { padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .table-wrap { border: none; overflow: visible; }
+      table { min-width: 100% !important; font-size: 10px !important; }
+      th, td { padding: 5px 4px !important; border: 1px solid #94A3B8 !important; }
+      #print-header {
+        display: flex !important; justify-content: space-between; align-items: center;
+        border-bottom: 2px solid #0F172A; padding-bottom: 10px; margin-bottom: 14px;
+      }
+      #print-footer {
+        display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 20px;
+        margin-top: 32px; text-align: center; font-size: 12px; font-weight: 700;
+      }
+      .sig-box { border-top: 1px dashed #64748B; padding-top: 8px; margin-top: 36px; }
+    }
+
+    @media (max-width: 640px) {
+      .mode-switcher { grid-template-columns: 1fr; }
+      .date-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Login Modal -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-badge">انبار</div>
+    <h1>سامانه انبارداری صنعت ساختمان</h1>
+    <p>مدیریت هوشمند ورود و خروج مصالح و تجهیزات کارگاهی</p>
+    <form id="login-form">
+      <div class="field">
+        <label>نام کاربری</label>
+        <input type="text" id="login-user" value="admin" required autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>رمز عبور</label>
+        <input type="password" id="login-pass" value="1234" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:15px;">ورود به سامانه</button>
+    </form>
+    <div class="login-hint">
+      حساب پیش‌فرض ادمین: <b>admin</b> / رمز: <b>1234</b><br>
+      حساب نمونه انباردار (بدون تب افراد و پنل ادمین): <b>anbar</b> / رمز: <b>1234</b>
+    </div>
+  </div>
+</div>
+
+<!-- Topbar -->
+<header class="topbar no-print">
+  <div class="topbar-right">
+    <button class="hamburger-btn" onclick="toggleDrawer()" title="منوی اصلی">☰</button>
+    <div>
+      <div class="brand-title">انبارداری کارگاه ساختمانی</div>
+      <div class="brand-sub" id="active-tab-subtitle">داشبورد مدیریتی</div>
+    </div>
+  </div>
+  <div class="topbar-left">
+    <span class="date-pill" id="today-badge">تاریخ: ...</span>
+    <span class="user-pill" id="user-badge">کاربر</span>
+  </div>
+</header>
+
+<!-- Right-Side Hamburger Menu Drawer -->
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+<aside class="drawer no-print" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <div style="font-weight:800; font-size:16px;">منوی سامانه</div>
+      <div style="font-size:11px; color:#94A3B8;" id="drawer-role">...</div>
+    </div>
+    <button onclick="toggleDrawer(false)" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">✕</button>
+  </div>
+  <nav class="drawer-nav" id="drawer-nav"></nav>
+  <div class="drawer-foot">
+    <button class="btn btn-red" style="width:100%;" onclick="logout()">خروج از حساب</button>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main-container">
+
+  <!-- ================= TAB 1: DASHBOARD ================= -->
+  <section id="tab-dashboard" class="tab-page">
+    <div class="page-header">
+      <h2>داشبورد و شاخص‌های کلیدی (KPI)</h2>
+      <button class="btn btn-soft" onclick="loadDashboard()">بروزرسانی آمار ↻</button>
+    </div>
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">پرمصرف‌ترین اقلام کارگاه (خروجی)</div>
+        <div id="chart-top-consumed"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">مصرف به تفکیک دسته‌بندی کالا</div>
+        <div id="chart-by-category"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title" style="color:var(--red);">⚠ هشدار کمبود موجودی (نقطه سفارش)</div>
+        <div id="low-stock-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--orange-dark);">🔧 ابزارآلات امانی بازنگشته در کارگاه</div>
+        <div id="loans-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: INPUT ================= -->
+  <section id="tab-input" class="tab-page">
+    <div class="page-header">
+      <h2>ثبت ورودی و خروجی کالا</h2>
+    </div>
+    <div class="subtabs">
+      <button class="subtab-btn active" onclick="switchInputSub('manual', this)">ثبت دستی سریع (فرم)</button>
+      <button class="subtab-btn" onclick="switchInputSub('excel', this)">ورود گروهی با فایل اکسل</button>
+    </div>
+
+    <!-- Manual Entry Form -->
+    <div id="input-sub-manual" class="card">
+      <div class="mode-switcher">
+        <button type="button" class="mode-btn in active" id="mode-in-btn" onclick="setTxMode('in')">
+          <span class="big">＋ ثبت ورود کالا به انبار</span>
+          <span class="small">ستون سبز (تاریخ ورود) فعال می‌شود</span>
+        </button>
+        <button type="button" class="mode-btn out" id="mode-out-btn" onclick="setTxMode('out')">
+          <span class="big">－ ثبت خروج کالا از انبار</span>
+          <span class="small">ستون نارنجی (تاریخ خروج) فعال می‌شود</span>
+        </button>
+      </div>
+
+      <form id="tx-form">
+        <input type="hidden" id="tx-edit-id" value="" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>اسم کالا * <span style="color:var(--muted);font-weight:400;">(تایپ دستی)</span></label>
+            <input type="text" id="f-item_name" placeholder="مثلاً: سیمان تیپ ۲ یا میلگرد ۱۴" required />
+          </div>
+          <div class="form-group">
+            <label>دسته‌بندی کالا</label>
+            <select id="f-category"></select>
+          </div>
+          <div class="form-group">
+            <label>مقدار (عدد) *</label>
+            <input type="number" step="any" min="0.001" id="f-quantity" placeholder="مثلاً: 150" required />
+          </div>
+          <div class="form-group">
+            <label>واحد سنجش</label>
+            <select id="f-unit"></select>
+          </div>
+          <div class="form-group">
+            <label>نوع مصرف / تراکنش</label>
+            <select id="f-usage_type" onchange="toggleLoanReturnField()"></select>
+          </div>
+          <div class="form-group">
+            <label>محل انبار <span style="color:var(--blue);font-size:11px;">(قابل ویرایش)</span></label>
+            <div class="input-with-btn">
+              <select id="f-warehouse_location"></select>
+              <button type="button" class="btn btn-soft btn-sm" onclick="quickAddWarehouse()" title="افزودن سریع محل انبار جدید">＋</button>
+            </div>
+          </div>
+
+          <!-- Entry Date (GREEN) -->
+          <div class="form-group field-green" id="wrap-entry_date">
+            <label style="color:var(--green-dark);">🟢 تاریخ ورود (شمسی)</label>
+            <input type="text" id="f-entry_date" placeholder="1405/10/09" dir="ltr" />
+          </div>
+
+          <!-- Exit Date (ORANGE) -->
+          <div class="form-group field-orange" id="wrap-exit_date">
+            <label style="color:var(--orange-dark);">🟠 تاریخ خروج (شمسی)</label>
+            <input type="text" id="f-exit_date" placeholder="1405/10/09" dir="ltr" />
+          </div>
+
+          <div class="form-group">
+            <label>تحویل‌دهنده <span style="color:var(--muted);font-weight:400;">(دستی)</span></label>
+            <input type="text" id="f-deliverer" placeholder="نام شخص تحویل‌دهنده" />
+          </div>
+          <div class="form-group">
+            <label>تحویل‌گیرنده <span style="color:var(--muted);font-weight:400;">(دستی)</span></label>
+            <input type="text" id="f-receiver" placeholder="نام شخص تحویل‌گیرنده" />
+          </div>
+          <div class="form-group" id="wrap-consumer">
+            <label>مصرف‌کننده (شخص) <span style="color:var(--muted);font-weight:400;">(دستی)</span></label>
+            <input type="text" id="f-consumer" placeholder="پیمانکار یا استادکار" />
+          </div>
+          <div class="form-group" id="wrap-usage_location">
+            <label>محل مصرف</label>
+            <select id="f-usage_location"></select>
+          </div>
+          <div class="form-group" id="wrap-supplier">
+            <label>تامین‌کننده (فروشنده) <span style="color:var(--muted);font-weight:400;">(دستی)</span></label>
+            <input type="text" id="f-supplier" placeholder="نام فروشگاه یا کارخانه" />
+          </div>
+          <div class="form-group" id="wrap-due_return_date" style="display:none;">
+            <label style="color:var(--red);">تاریخ سررسید برگشت ابزار امانی</label>
+            <input type="text" id="f-due_return_date" placeholder="1405/10/20" dir="ltr" />
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>توضیحات</label>
+            <input type="text" id="f-description" placeholder="شماره فاکتور، پلاک خودرو یا یادداشت تکمیلی..." />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
+          <button type="submit" id="tx-submit-btn" class="btn btn-green" style="padding:12px 26px; font-size:14px;">✔ ثبت نهایی در انبار</button>
+          <button type="button" class="btn btn-soft" onclick="resetTxForm()">پاک کردن فرم</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-right:auto;cursor:pointer;">
+            <input type="checkbox" id="show-all-fields" onchange="applyModeFieldVisibility()" /> نمایش همزمان تمام ۱۵ فیلد
+          </label>
+        </div>
+      </form>
+    </div>
+
+    <!-- Excel Import Section -->
+    <div id="input-sub-excel" class="card" style="display:none;">
+      <div class="card-title">ورود اطلاعات از فایل اکسل استاندارد (منطبق بر فرم وب)</div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px; line-height:1.8;">
+        ابتدا قالب اکسل استاندارد را دانلود کنید (دارای فونت B Nazanin 14 و Times New Roman 12، ستون سبز تاریخ ورود، ستون نارنجی تاریخ خروج و لیست‌های کشویی به‌روز سیستم). پس از تکمیل، فایل را اینجا بارگذاری کنید تا پیش‌نمایش و خطاهای احتمالی بررسی شوند.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:16px;">
+        <button class="btn btn-primary" onclick="downloadTemplate()">⬇ دانلود فایل اکسل خام (قالب استاندارد)</button>
+        <input type="file" id="excel-file-input" accept=".xlsx" style="padding:8px; border:1.5px dashed var(--border); border-radius:11px;" />
+        <button class="btn btn-green" onclick="previewExcelFile()">بررسی و پیش‌نمایش فایل اکسل</button>
+      </div>
+      <div id="excel-preview-area"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3: OUTPUT ================= -->
+  <section id="tab-output" class="tab-page">
+    <div id="print-header">
+      <div>
+        <div style="font-size:18px;font-weight:800;">گزارش رسمی انبار کارگاه ساختمانی</div>
+        <div style="font-size:12px;color:#475569;" id="print-meta"></div>
+      </div>
+      <div style="text-align:left;font-size:12px;">
+        <div>تاریخ چاپ: <span id="print-date"></span></div>
+      </div>
+    </div>
+
+    <div class="page-header no-print">
+      <h2>خروجی، گزارش‌گیری و کاردکس موجودی</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-green" id="btn-export-excel" onclick="exportExcel()">📊 خروجی اکسل استاندارد</button>
+        <button class="btn btn-primary" onclick="printOfficialPDF()">🖨 چاپ / ذخیره PDF رسمی</button>
+      </div>
+    </div>
+
+    <div class="subtabs no-print">
+      <button class="subtab-btn active" onclick="switchOutputSub('table', this)">جدول تراکنش‌ها (۱۵ ستون)</button>
+      <button class="subtab-btn" onclick="switchOutputSub('stock', this)">کاردکس موجودی فعلی و نقطه سفارش</button>
+    </div>
+
+    <!-- Transactions Filterable Table -->
+    <div id="output-sub-table" class="card">
+      <div class="filter-bar no-print">
+        <input type="text" id="flt-search" placeholder="جستجو (کالا، شخص، کد سند...)" oninput="loadTransactions()" />
+        <select id="flt-category" onchange="loadTransactions()"><option value="">همه دسته‌بندی‌ها</option></select>
+        <select id="flt-warehouse" onchange="loadTransactions()"><option value="">همه انبارها</option></select>
+        <select id="flt-usage" onchange="loadTransactions()"><option value="">همه انواع مصرف</option></select>
+        <select id="flt-direction" onchange="loadTransactions()">
+          <option value="">ورود و خروج</option>
+          <option value="in">فقط ورودها (سبز)</option>
+          <option value="out">فقط خروج‌ها (نارنجی)</option>
+        </select>
+        <input type="text" id="flt-from" placeholder="از تاریخ (1405/01/01)" dir="ltr" onchange="loadTransactions()" />
+        <input type="text" id="flt-to" placeholder="تا تاریخ (1405/12/29)" dir="ltr" onchange="loadTransactions()" />
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;">
+          <input type="checkbox" id="flt-deleted" onchange="loadTransactions()" /> نمایش باطل‌شده‌ها
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>اسم کالا</th>
+              <th>دسته‌بندی کالا</th>
+              <th>مقدار</th>
+              <th>واحد</th>
+              <th>نوع مصرف</th>
+              <th>تحویل‌دهنده</th>
+              <th class="col-green">تاریخ ورود</th>
+              <th>تحویل‌گیرنده</th>
+              <th>محل انبار</th>
+              <th class="col-orange">تاریخ خروج</th>
+              <th>مصرف‌کننده (شخص)</th>
+              <th>محل مصرف</th>
+              <th>تامین‌کننده (فروشنده)</th>
+              <th>توضیحات</th>
+              <th class="no-print">عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="tx-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Real-time Stock Cardex -->
+    <div id="output-sub-stock" class="card" style="display:none;">
+      <div class="table-wrap">
+        <table style="min-width:650px;">
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>اسم کالا</th>
+              <th>دسته‌بندی</th>
+              <th>واحد</th>
+              <th class="col-green">جمع ورود</th>
+              <th class="col-orange">جمع خروج</th>
+              <th>موجودی فعلی</th>
+              <th class="no-print">نقطه سفارش (حداقل مجاز)</th>
+              <th>وضعیت</th>
+            </tr>
+          </thead>
+          <tbody id="stock-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="print-footer">
+      <div><div class="sig-box">مهر و امضای انباردار</div></div>
+      <div><div class="sig-box">مهر و امضای سرپرست کارگاه</div></div>
+      <div><div class="sig-box">مهر و امضای مدیر پروژه</div></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 4: CALENDAR ================= -->
+  <section id="tab-calendar" class="tab-page">
+    <div class="page-header">
+      <h2>تقویم شمسی رویدادها و تراکنش‌ها</h2>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="btn btn-soft btn-sm" onclick="changeCalMonth(-1)">◀ ماه قبل</button>
+        <strong id="cal-month-title" style="min-width:130px;text-align:center;">...</strong>
+        <button class="btn btn-soft btn-sm" onclick="changeCalMonth(1)">ماه بعد ▶</button>
+      </div>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns: 2fr 1fr;">
+      <div class="card">
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:12px;">
+          <span><i class="dot dot-in"></i> ورود کالا</span>
+          <span><i class="dot dot-out"></i> خروج کالا</span>
+          <span><i class="dot dot-loan"></i> سررسید امانی</span>
+          <span><i class="dot dot-ev"></i> رویداد کارگاهی</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">جزئیات روز <span id="cal-selected-date" style="color:var(--blue);"></span></div>
+        <div id="cal-day-details" style="margin-bottom:16px; max-height:240px; overflow-y:auto;"></div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+        <div class="card-title">ثبت رویداد جدید</div>
+        <form id="event-form" style="display:flex;flex-direction:column;gap:10px;">
+          <input type="text" id="ev-title" placeholder="عنوان رویداد (مثلاً: بتن‌ریزی سقف ۲)" required style="padding:9px;border:1.5px solid var(--border);border-radius:10px;" />
+          <input type="text" id="ev-date" placeholder="تاریخ شمسی (1405/10/09)" dir="ltr" required style="padding:9px;border:1.5px solid var(--border);border-radius:10px;" />
+          <select id="ev-type" style="padding:9px;border:1.5px solid var(--border);border-radius:10px;">
+            <option value="اجرایی">اجرایی و کارگاهی</option>
+            <option value="تحویل بار">تحویل بار / خرید</option>
+            <option value="بازرسی">بازرسی و جلسه</option>
+            <option value="عمومی">عمومی</option>
+          </select>
+          <input type="text" id="ev-desc" placeholder="توضیحات اختیاری..." style="padding:9px;border:1.5px solid var(--border);border-radius:10px;" />
+          <button type="submit" class="btn btn-primary">ثبت در تقویم</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 5: CONTACTS ================= -->
+  <section id="tab-contacts" class="tab-page">
+    <div class="page-header">
+      <h2>دفترچه مخاطبین: افراد، تیم‌ها، پیمانکاران و فروشندگان</h2>
+    </div>
+    <div class="card">
+      <div class="card-title">ثبت فرد یا مجموعه جدید</div>
+      <form id="contact-form" class="form-grid">
+        <div class="form-group"><label>نام و نام خانوادگی *</label><input type="text" id="c-name" required /></div>
+        <div class="form-group">
+          <label>نقش / گروه *</label>
+          <select id="c-role">
+            <option value="کارکنان">کارکنان</option>
+            <option value="تیم اجرایی">تیم اجرایی</option>
+            <option value="پیمانکار">پیمانکار</option>
+            <option value="فروشنده / تامین‌کننده">فروشنده / تامین‌کننده</option>
+          </select>
+        </div>
+        <div class="form-group"><label>نام تیم یا شرکت</label><input type="text" id="c-company" /></div>
+        <div class="form-group"><label>شماره تماس</label><input type="text" id="c-phone" dir="ltr" /></div>
+        <div class="form-group"><label>تخصص / سمت</label><input type="text" id="c-spec" /></div>
+        <div class="form-group"><label>توضیحات</label><input type="text" id="c-notes" /></div>
+        <div style="grid-column:1/-1;"><button type="submit" class="btn btn-primary">＋ ذخیره مخاطب</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="filter-bar">
+        <input type="text" id="c-search" placeholder="جستجوی نام، شرکت، شماره..." oninput="loadContacts()" />
+        <select id="c-filter-role" onchange="loadContacts()">
+          <option value="">همه گروه‌ها</option>
+          <option value="کارکنان">کارکنان</option>
+          <option value="تیم اجرایی">تیم اجرایی</option>
+          <option value="پیمانکار">پیمانکار</option>
+          <option value="فروشنده / تامین‌کننده">فروشنده / تامین‌کننده</option>
+        </select>
+      </div>
+      <div class="cards-grid" id="contacts-grid"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 6: NOTES ================= -->
+  <section id="tab-notes" class="tab-page">
+    <div class="page-header">
+      <h2>یادداشت‌های شخصی و کارگاهی</h2>
+    </div>
+    <div class="card">
+      <form id="note-form" class="form-grid">
+        <div class="form-group"><label>عنوان یادداشت *</label><input type="text" id="n-title" required /></div>
+        <div class="form-group"><label>دسته‌بندی (کتگوری)</label><select id="n-category"></select></div>
+        <div class="form-group" style="justify-content:flex-end;">
+          <label style="cursor:pointer;"><input type="checkbox" id="n-pinned" /> 📌 پین کردن در بالای لیست</label>
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label>متن یادداشت</label>
+          <textarea id="n-content" rows="3" placeholder="متن یادداشت خود را بنویسید..."></textarea>
+        </div>
+        <div><button type="submit" class="btn btn-primary">＋ ثبت یادداشت</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="filter-bar">
+        <input type="text" id="n-search" placeholder="جستجو در یادداشت‌ها..." oninput="loadNotes()" />
+        <select id="n-filter-cat" onchange="loadNotes()"><option value="">همه دسته‌بندی‌ها</option></select>
+      </div>
+      <div class="cards-grid" id="notes-grid"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 7: ADMIN PANEL ================= -->
+  <section id="tab-admin" class="tab-page">
+    <div class="page-header">
+      <h2>پنل ادمین، دسترسی تب‌ها و تنظیمات سیستم</h2>
+    </div>
+    <div class="subtabs">
+      <button class="subtab-btn active" onclick="switchAdminSub('users', this)">کاربران و نمایش تب‌ها</button>
+      <button class="subtab-btn" onclick="switchAdminSub('lists', this)">مدیریت لیست‌های کشویی (محل انبار و...)</button>
+      <button class="subtab-btn" onclick="switchAdminSub('audit', this)">گزارش امنیتی (Audit Log)</button>
+      <button class="subtab-btn" onclick="switchAdminSub('backup', this)">پشتیبان‌گیری و بازیابی</button>
+    </div>
+
+    <!-- Admin Users & Tab Visibility -->
+    <div id="admin-sub-users">
+      <div class="card">
+        <div class="card-title">تعریف / ویرایش کاربر و تعیین تب‌های قابل مشاهده</div>
+        <form id="user-form">
+          <input type="hidden" id="u-id" value="" />
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="form-group"><label>نام کاربری *</label><input type="text" id="u-username" required /></div>
+            <div class="form-group"><label>رمز عبور *</label><input type="text" id="u-password" required /></div>
+            <div class="form-group"><label>نام و نام خانوادگی *</label><input type="text" id="u-fullname" required /></div>
+            <div class="form-group"><label>سمت</label><input type="text" id="u-role" value="انباردار" /></div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <strong style="font-size:13px;display:block;margin-bottom:6px;">تب‌های قابل مشاهده در منو برای این کاربر:</strong>
+            <div class="perm-grid" id="u-tabs-grid">
+              <label class="perm-item"><input type="checkbox" value="dashboard" checked /> ۱- داشبورد</label>
+              <label class="perm-item"><input type="checkbox" value="input" checked /> ۲- ورودی</label>
+              <label class="perm-item"><input type="checkbox" value="output" checked /> ۳- خروجی</label>
+              <label class="perm-item"><input type="checkbox" value="calendar" checked /> ۴- تقویم</label>
+              <label class="perm-item"><input type="checkbox" value="contacts" /> ۵- افراد و تیم‌ها</label>
+              <label class="perm-item"><input type="checkbox" value="notes" checked /> ۶- یادداشت</label>
+              <label class="perm-item"><input type="checkbox" value="admin" /> ۷- پنل ادمین</label>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <strong style="font-size:13px;display:block;margin-bottom:6px;">مجوزهای عملیاتی:</strong>
+            <div class="perm-grid">
+              <label class="perm-item"><input type="checkbox" id="u-is_admin" /> مدیر کل (دسترسی کامل)</label>
+              <label class="perm-item"><input type="checkbox" id="u-is_active" checked /> حساب فعال</label>
+              <label class="perm-item"><input type="checkbox" id="u-can_create" checked /> ثبت سند و اکسل</label>
+              <label class="perm-item"><input type="checkbox" id="u-can_edit" /> ویرایش اسناد</label>
+              <label class="perm-item"><input type="checkbox" id="u-can_delete" /> ابطال (حذف نرم)</label>
+              <label class="perm-item"><input type="checkbox" id="u-can_export" checked /> خروجی اکسل/PDF</label>
+              <label class="perm-item"><input type="checkbox" id="u-can_manage_lists" /> ویرایش لیست‌ها</label>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">ذخیره کاربر و مجوزها</button>
+            <button type="button" class="btn btn-soft" onclick="resetUserForm()">انصراف / کاربر جدید</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">لیست کاربران سیستم</div>
+        <div class="table-wrap">
+          <table style="min-width:750px;">
+            <thead>
+              <tr>
+                <th>نام کاربری</th>
+                <th>نام کامل</th>
+                <th>رمز عبور</th>
+                <th>تب‌های مجاز</th>
+                <th>وضعیت</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Dropdown List Manager -->
+    <div id="admin-sub-lists" class="card" style="display:none;">
+      <div class="card-title">مدیریت آسان لیست‌های کشویی (تغییرات بلافاصله در فرم و فایل اکسل اعمال می‌شود)</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <select id="dd-list-select" onchange="renderDropdownManager()" style="padding:10px 14px; border:1.5px solid var(--border); border-radius:11px; font-weight:700;">
+          <option value="warehouse_location">🏢 محل انبار (قابل کم و زیاد شدن)</option>
+          <option value="category">📦 دسته‌بندی کالا</option>
+          <option value="unit">⚖ واحد سنجش</option>
+          <option value="usage_type">🔄 نوع مصرف / تراکنش</option>
+          <option value="usage_location">🏗 محل مصرف (طبقه/بخش)</option>
+          <option value="note_category">📝 دسته‌بندی یادداشت‌ها</option>
+        </select>
+        <input type="text" id="dd-new-value" placeholder="عنوان جدید را تایپ کنید..." style="flex:1; min-width:220px; padding:10px 12px; border:1.5px solid var(--border); border-radius:11px;" />
+        <button class="btn btn-green" onclick="addDropdownValue()">＋ افزودن به لیست</button>
+      </div>
+      <div class="chips-wrap" id="dd-chips"></div>
+    </div>
+
+    <!-- Admin Audit Log -->
+    <div id="admin-sub-audit" class="card" style="display:none;">
+      <div class="card-title">گزارش امنیتی و تاریخچه عملیات کاربران <button class="btn btn-soft btn-sm" onclick="loadAuditLogs()">بروزرسانی ↻</button></div>
+      <div class="table-wrap">
+        <table style="min-width:650px;">
+          <thead>
+            <tr><th>زمان (شمسی)</th><th>کاربر</th><th>عملیات</th><th>بخش</th><th>شناسه</th><th>جزئیات</th></tr>
+          </thead>
+          <tbody id="audit-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Admin Backup / Restore -->
+    <div id="admin-sub-backup" class="card" style="display:none;">
+      <div class="card-title">پشتیبان‌گیری یک‌کلیک از دیتابیس لوکال (SQLite)</div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">
+        پیشنهاد می‌شود پایان هر هفته یک نسخه پشتیبان دانلود کرده و روی فلش یا درایو دیگر ذخیره کنید.
+      </p>
+      <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-green" onclick="downloadBackup()">💾 دانلود فایل پشتیبان دیتابیس (.db)</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="file" id="restore-file" accept=".db" />
+          <button class="btn btn-orange" onclick="restoreBackup()">♻ بازیابی فایل پشتیبان</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+const TAB_META = [
+  { key: "dashboard", label: "۱- داشبورد", icon: "📊" },
+  { key: "input",     label: "۲- ورودی کالا", icon: "📥" },
+  { key: "output",    label: "۳- خروجی و گزارش", icon: "📋" },
+  { key: "calendar",  label: "۴- تقویم شمسی", icon: "📅" },
+  { key: "contacts",  label: "۵- افراد و تیم‌ها", icon: "👥" },
+  { key: "notes",     label: "۶- یادداشت‌ها", icon: "📝" },
+  { key: "admin",     label: "۷- پنل ادمین", icon: "⚙️" },
+];
+
+const JALALI_MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+
+let TOKEN = localStorage.getItem("anbar_token") || "";
+let CURRENT_USER = null;
+let TODAY_JALALI = "1405/10/09";
+let DROPDOWNS = {};
+let TX_MODE = "in";
+let PREVIEW_EXCEL_ROWS = [];
+let CAL_YEAR = 1405, CAL_MONTH = 10, CAL_SELECTED = "";
+let CAL_CACHE = { events: [], tx_markers: [] };
+
+function toast(msg, isErr = false) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.background = isErr ? "#B91C1C" : "#0F172A";
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.style.display = "none", 3200);
+}
+
+async function api(url, opts = {}) {
+  const headers = opts.headers || {};
+  if (TOKEN) headers["X-Auth-Token"] = TOKEN;
+  if (opts.body && !(opts.body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(opts.body);
+  }
+  const res = await fetch(url, { ...opts, headers });
+  if (res.status === 401) {
+    TOKEN = "";
+    localStorage.removeItem("anbar_token");
+    document.getElementById("login-screen").style.display = "flex";
+    throw new Error("نیاز به ورود مجدد");
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: "خطای سرور" }));
+    throw new Error(err.detail || "خطا در انجام عملیات");
+  }
+  return res.json();
+}
+
+function toggleDrawer(force) {
+  const d = document.getElementById("drawer");
+  const b = document.getElementById("drawer-backdrop");
+  const open = typeof force === "boolean" ? force : !d.classList.contains("open");
+  d.classList.toggle("open", open);
+  b.classList.toggle("open", open);
+}
+
+// --- Auth ---
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const data = await api("/api/login", {
+      method: "POST",
+      body: {
+        username: document.getElementById("login-user").value,
+        password: document.getElementById("login-pass").value,
+      },
+    });
+    TOKEN = data.token;
+    localStorage.setItem("anbar_token", TOKEN);
+    await bootstrapApp(data.user, data.today_jalali);
+  } catch (err) {
+    toast(err.message, true);
+  }
+});
+
+async function logout() {
+  try { await api("/api/logout", { method: "POST" }); } catch {}
+  TOKEN = "";
+  localStorage.removeItem("anbar_token");
+  location.reload();
+}
+
+async function initSession() {
+  if (!TOKEN) return;
+  try {
+    const data = await api("/api/me");
+    await bootstrapApp(data.user, data.today_jalali);
+  } catch {}
+}
+
+async function bootstrapApp(user, todayJ) {
+  CURRENT_USER = user;
+  TODAY_JALALI = todayJ;
+  const parts = todayJ.split("/").map(Number);
+  CAL_YEAR = parts[0]; CAL_MONTH = parts[1]; CAL_SELECTED = todayJ;
+
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("today-badge").textContent = "امروز: " + TODAY_JALALI;
+  document.getElementById("user-badge").textContent = user.full_name;
+  document.getElementById("drawer-role").textContent = `${user.full_name} (${user.role_title})`;
+
+  // Build Hamburger Nav based STRICTLY on Admin's allowed_tabs setting
+  const nav = document.getElementById("drawer-nav");
+  nav.innerHTML = "";
+  const allowed = user.is_admin ? TAB_META.map(t => t.key) : (user.allowed_tabs || []);
+  TAB_META.forEach(t => {
+    if (!allowed.includes(t.key)) return;
+    const btn = document.createElement("button");
+    btn.className = "nav-item";
+    btn.dataset.tab = t.key;
+    btn.innerHTML = `<span class="nav-icon">${t.icon}</span><span>${t.label}</span>`;
+    btn.onclick = () => { openTab(t.key); toggleDrawer(false); };
+    nav.appendChild(btn);
+  });
+
+  await loadDropdowns();
+  resetTxForm();
+  document.getElementById("ev-date").value = TODAY_JALALI;
+
+  if (allowed.length > 0) openTab(allowed[0]);
+}
+
+function openTab(tabKey) {
+  document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.tab === tabKey));
+  const target = document.getElementById("tab-" + tabKey);
+  if (target) target.classList.add("active");
+  const meta = TAB_META.find(t => t.key === tabKey);
+  document.getElementById("active-tab-subtitle").textContent = meta ? meta.label : "";
+
+  if (tabKey === "dashboard") loadDashboard();
+  if (tabKey === "output") { loadTransactions(); loadStock(); }
+  if (tabKey === "calendar") loadCalendar();
+  if (tabKey === "contacts") loadContacts();
+  if (tabKey === "notes") loadNotes();
+  if (tabKey === "admin") { loadAdminUsers(); renderDropdownManager(); loadAuditLogs(); }
+}
+
+// --- Dropdowns ---
+async function loadDropdowns() {
+  DROPDOWNS = await api("/api/dropdowns");
+  fillSelect("f-category", DROPDOWNS.category, false);
+  fillSelect("f-unit", DROPDOWNS.unit, false);
+  fillSelect("f-usage_type", DROPDOWNS.usage_type, false);
+  fillSelect("f-warehouse_location", DROPDOWNS.warehouse_location, false);
+  fillSelect("f-usage_location", DROPDOWNS.usage_location, true, "-- انتخاب محل مصرف --");
+
+  fillSelect("flt-category", DROPDOWNS.category, true, "همه دسته‌بندی‌ها");
+  fillSelect("flt-warehouse", DROPDOWNS.warehouse_location, true, "همه انبارها");
+  fillSelect("flt-usage", DROPDOWNS.usage_type, true, "همه انواع مصرف");
+
+  fillSelect("n-category", DROPDOWNS.note_category, false);
+  fillSelect("n-filter-cat", DROPDOWNS.note_category, true, "همه دسته‌بندی‌ها");
+}
+
+function fillSelect(id, list = [], includeAll = false, allLabel = "همه") {
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = includeAll ? `<option value="">${allLabel}</option>` : "";
+  list.forEach(v => {
+    const o = document.createElement("option");
+    o.value = v; o.textContent = v;
+    sel.appendChild(o);
+  });
+  if (prev && list.includes(prev)) sel.value = prev;
+}
+
+async function quickAddWarehouse() {
+  const val = prompt("نام محل انبار جدید را وارد کنید:");
+  if (!val || !val.trim()) return;
+  try {
+    DROPDOWNS = await api("/api/dropdowns", { method: "POST", body: { list_key: "warehouse_location", value: val.trim() } });
+    await loadDropdowns();
+    document.getElementById("f-warehouse_location").value = val.trim();
+    toast("محل انبار جدید اضافه شد");
+  } catch (e) { toast(e.message, true); }
+}
+
+// --- Dashboard ---
+async function loadDashboard() {
+  try {
+    const d = await api("/api/dashboard");
+    const k = d.kpis;
+    document.getElementById("kpi-grid").innerHTML = `
+      <div class="kpi-card"><span class="kpi-label">کل اسناد ثبت‌شده</span><span class="kpi-value">${k.total_transactions}</span><span class="kpi-sub">ورود: ${k.total_in_docs} | خروج: ${k.total_out_docs}</span></div>
+      <div class="kpi-card green"><span class="kpi-label">ورود امروز (${TODAY_JALALI})</span><span class="kpi-value">${k.today_in}</span><span class="kpi-sub">تنوع اقلام ثبت‌شده: ${k.unique_items}</span></div>
+      <div class="kpi-card orange"><span class="kpi-label">خروج امروز (${TODAY_JALALI})</span><span class="kpi-value">${k.today_out}</span><span class="kpi-sub">ابزار امانی در کارگاه: ${k.unreturned_loans_count}</span></div>
+      <div class="kpi-card red"><span class="kpi-label">هشدار کمبود موجودی</span><span class="kpi-value">${k.low_stock_count}</span><span class="kpi-sub">اقلام زیر نقطه سفارش</span></div>
+    `;
+    renderBarChart("chart-top-consumed", d.top_consumed, "#EA580C");
+    renderBarChart("chart-by-category", d.by_category, "#2563EB");
+
+    document.getElementById("low-stock-list").innerHTML = d.low_stock_alerts.length
+      ? d.low_stock_alerts.map(s => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
+          <b>${esc(s.item_name)}</b>
+          <span class="badge badge-red">موجودی: ${s.balance} ${esc(s.unit)} (حداقل: ${s.min_stock})</span>
+        </div>`).join("")
+      : `<p style="color:var(--muted);font-size:13px;">همه اقلام در محدوده مجاز هستند.</p>`;
+
+    document.getElementById("loans-list").innerHTML = d.unreturned_loans.length
+      ? d.unreturned_loans.map(l => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;gap:8px;">
+          <div><b>${esc(l.item_name)}</b> (${l.quantity} ${esc(l.unit)})<br><small style="color:var(--muted);">نزد: ${esc(l.consumer || "-")} | خروج: ${l.exit_date} ${l.due_return_date ? "| سررسید: " + l.due_return_date : ""}</small></div>
+          <button class="btn btn-green btn-sm" onclick="markReturned(${l.id})">ثبت برگشت ✔</button>
+        </div>`).join("")
+      : `<p style="color:var(--muted);font-size:13px;">ابزار امانی بازنگشته‌ای وجود ندارد.</p>`;
+  } catch (e) { toast(e.message, true); }
+}
+
+function renderBarChart(containerId, items, color) {
+  const el = document.getElementById(containerId);
+  if (!items || !items.length) {
+    el.innerHTML = `<p style="color:var(--muted);font-size:13px;">هنوز داده‌ای برای نمایش نمودار ثبت نشده است.</p>`;
+    return;
+  }
+  const maxVal = Math.max(...items.map(i => i.value), 1);
+  el.innerHTML = items.map(i => `
+    <div class="bar-row">
+      <div class="bar-meta"><span>${esc(i.label)}</span><span>${i.value.toLocaleString("fa-IR")}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(i.value / maxVal) * 100}%; background:${color};"></div></div>
+    </div>
+  `).join("");
+}
+
+async function markReturned(id) {
+  try {
+    await api(`/api/transactions/${id}/mark-returned`, { method: "POST" });
+    toast("عودت ابزار امانی ثبت شد");
+    loadDashboard();
+  } catch (e) { toast(e.message, true); }
+}
+
+// --- Input Tab ---
+function switchInputSub(sub, btn) {
+  document.querySelectorAll("#tab-input .subtab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("input-sub-manual").style.display = sub === "manual" ? "block" : "none";
+  document.getElementById("input-sub-excel").style.display = sub === "excel" ? "block" : "none";
+}
+
+function setTxMode(mode) {
+  TX_MODE = mode;
+  document.getElementById("mode-in-btn").classList.toggle("active", mode === "in");
+  document.getElementById("mode-out-btn").classList.toggle("active", mode === "out");
+  const btn = document.getElementById("tx-submit-btn");
+  btn.className = mode === "in" ? "btn btn-green" : "btn btn-orange";
+  btn.textContent = mode === "in" ? "✔ ثبت ورود کالا در انبار" : "✔ ثبت خروج کالا از انبار";
+
+  if (mode === "in") {
+    document.getElementById("f-entry_date").value = document.getElementById("f-entry_date").value || TODAY_JALALI;
+    document.getElementById("f-exit_date").value = "";
+    if (DROPDOWNS.usage_type?.includes("ورود خرید")) document.getElementById("f-usage_type").value = "ورود خرید";
+  } else {
+    document.getElementById("f-exit_date").value = document.getElementById("f-exit_date").value || TODAY_JALALI;
+    document.getElementById("f-entry_date").value = "";
+    if (DROPDOWNS.usage_type?.includes("خروج مصرفی")) document.getElementById("f-usage_type").value = "خروج مصرفی";
+  }
+  applyModeFieldVisibility();
+  toggleLoanReturnField();
+}
+
+function applyModeFieldVisibility() {
+  const showAll = document.getElementById("show-all-fields").checked;
+  document.getElementById("wrap-entry_date").style.display = (showAll || TX_MODE === "in") ? "flex" : "none";
+  document.getElementById("wrap-supplier").style.display = (showAll || TX_MODE === "in") ? "flex" : "none";
+  document.getElementById("wrap-exit_date").style.display = (showAll || TX_MODE === "out") ? "flex" : "none";
+  document.getElementById("wrap-consumer").style.display = (showAll || TX_MODE === "out") ? "flex" : "none";
+  document.getElementById("wrap-usage_location").style.display = (showAll || TX_MODE === "out") ? "flex" : "none";
+}
+
+function toggleLoanReturnField() {
+  const val = document.getElementById("f-usage_type").value;
+  document.getElementById("wrap-due_return_date").style.display = val === "خروج امانی" ? "flex" : "none";
+}
+
+function resetTxForm() {
+  document.getElementById("tx-form").reset();
+  document.getElementById("tx-edit-id").value = "";
+  setTxMode("in");
+}
+
+document.getElementById("tx-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const editId = document.getElementById("tx-edit-id").value;
+  const payload = {
+    item_name: document.getElementById("f-item_name").value,
+    category: document.getElementById("f-category").value,
+    quantity: parseFloat(document.getElementById("f-quantity").value),
+    unit: document.getElementById("f-unit").value,
+    usage_type: document.getElementById("f-usage_type").value,
+    direction: TX_MODE,
+    deliverer: document.getElementById("f-deliverer").value,
+    entry_date: document.getElementById("f-entry_date").value,
+    receiver: document.getElementById("f-receiver").value,
+    warehouse_location: document.getElementById("f-warehouse_location").value,
+    exit_date: document.getElementById("f-exit_date").value,
+    consumer: document.getElementById("f-consumer").value,
+    usage_location: document.getElementById("f-usage_location").value,
+    supplier: document.getElementById("f-supplier").value,
+    description: document.getElementById("f-description").value,
+    due_return_date: document.getElementById("f-due_return_date").value,
+  };
+  try {
+    if (editId) {
+      await api(`/api/transactions/${editId}`, { method: "PUT", body: payload });
+      toast("سند با موفقیت ویرایش شد");
+    } else {
+      const res = await api("/api/transactions", { method: "POST", body: payload });
+      toast(`سند با کد ${res.doc_code} ثبت شد`);
+    }
+    resetTxForm();
+  } catch (err) { toast(err.message, true); }
+});
+
+// --- Excel Download / Preview / Commit / Export ---
+async function downloadWithAuth(url, filename) {
+  const res = await fetch(url, { headers: { "X-Auth-Token": TOKEN } });
+  if (!res.ok) { toast("خطا در دانلود فایل", true); return; }
+  const blob = await res.blob();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function downloadTemplate() {
+  downloadWithAuth("/api/excel/template", "Anbar_Standard_Template.xlsx");
+}
+
+async function previewExcelFile() {
+  const inp = document.getElementById("excel-file-input");
+  if (!inp.files.length) { toast("ابتدا فایل اکسل (.xlsx) را انتخاب کنید", true); return; }
+  const fd = new FormData();
+  fd.append("file", inp.files[0]);
+  try {
+    const res = await api("/api/excel/preview", { method: "POST", body: fd });
+    PREVIEW_EXCEL_ROWS = res.valid_rows || [];
+    const area = document.getElementById("excel-preview-area");
+    let html = "";
+    if (res.errors && res.errors.length) {
+      html += `<div style="background:var(--red-soft);color:#991B1B;padding:12px;border-radius:12px;margin-bottom:12px;font-size:13px;">
+        <b>خطاهای شناسایی‌شده در فایل اکسل (${res.errors.length} مورد):</b><ul style="margin:6px 18px 0;">
+        ${res.errors.map(e => `<li>ردیف ${e.row}: ${esc(e.error)}</li>`).join("")}
+      </ul></div>`;
+    }
+    if (PREVIEW_EXCEL_ROWS.length) {
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <span class="badge badge-green">${PREVIEW_EXCEL_ROWS.length} ردیف معتبر آماده ثبت در دیتابیس</span>
+        <button class="btn btn-green" onclick="commitExcelRows()">✔ تایید و ذخیره نهایی همه ردیف‌های معتبر</button>
+      </div>
+      <div class="table-wrap"><table style="min-width:750px;"><thead><tr>
+        <th>ردیف اکسل</th><th>نوع</th><th>اسم کالا</th><th>مقدار</th><th>واحد</th><th class="col-green">تاریخ ورود</th><th class="col-orange">تاریخ خروج</th><th>محل انبار</th>
+      </tr></thead><tbody>
+        ${PREVIEW_EXCEL_ROWS.map(r => `<tr>
+          <td>${r.excel_row}</td>
+          <td><span class="badge ${r.direction === 'in' ? 'badge-green' : 'badge-orange'}">${r.direction === 'in' ? 'ورود' : 'خروج'}</span></td>
+          <td>${esc(r.item_name)}</td><td>${r.quantity}</td><td>${esc(r.unit)}</td>
+          <td class="col-green">${esc(r.entry_date)}</td><td class="col-orange">${esc(r.exit_date)}</td><td>${esc(r.warehouse_location)}</td>
+        </tr>`).join("")}
+      </tbody></table></div>`;
+    } else if (!res.errors.length) {
+      html = `<p style="color:var(--muted);">هیچ ردیف داده‌ای در فایل پیدا نشد.</p>`;
+    }
+    area.innerHTML = html;
+  } catch (e) { toast(e.message, true); }
+}
+
+async function commitExcelRows() {
+  if (!PREVIEW_EXCEL_ROWS.length) return;
+  try {
+    const res = await api("/api/excel/commit", { method: "POST", body: { rows: PREVIEW_EXCEL_ROWS } });
+    toast(`${res.inserted} ردیف با موفقیت از اکسل ذخیره شد`);
+    PREVIEW_EXCEL_ROWS = [];
+    document.getElementById("excel-preview-area").innerHTML = "";
+    document.getElementById("excel-file-input").value = "";
+  } catch (e) { toast(e.message, true); }
+}
+
+// --- Output Tab ---
+function switchOutputSub(sub, btn) {
+  document.querySelectorAll("#tab-output .subtab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("output-sub-table").style.display = sub === "table" ? "block" : "none";
+  document.getElementById("output-sub-stock").style.display = sub === "stock" ? "block" : "none";
+  if (sub === "stock") loadStock();
+}
+
+function getFilterQueryString() {
+  const p = new URLSearchParams({
+    search: document.getElementById("flt-search").value,
+    category: document.getElementById("flt-category").value,
+    warehouse: document.getElementById("flt-warehouse").value,
+    usage_type: document.getElementById("flt-usage").value,
+    direction: document.getElementById("flt-direction").value,
+    date_from: document.getElementById("flt-from").value,
+    date_to: document.getElementById("flt-to").value,
+    include_deleted: document.getElementById("flt-deleted").checked ? "true" : "false",
+  });
+  return p.toString();
+}
+
+async function loadTransactions() {
+  try {
+    const data = await api("/api/transactions?" + getFilterQueryString());
+    const tbody = document.getElementById("tx-table-body");
+    if (!data.items.length) {
+      tbody.innerHTML = `<tr><td colspan="16" style="padding:24px;color:var(--muted);">هیچ رکوردی با این فیلتر یافت نشد.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.items.map(r => `
+      <tr class="${r.is_deleted ? 'voided' : ''}">
+        <td><b>${r.row_no}</b><br><small style="color:var(--muted);">${esc(r.doc_code)}</small></td>
+        <td><b>${esc(r.item_name)}</b></td>
+        <td>${esc(r.category)}</td>
+        <td><b>${r.quantity}</b></td>
+        <td>${esc(r.unit)}</td>
+        <td><span class="badge ${r.direction === 'in' ? 'badge-green' : 'badge-orange'}">${esc(r.usage_type)}</span></td>
+        <td>${esc(r.deliverer)}</td>
+        <td class="col-green">${esc(r.entry_date)}</td>
+        <td>${esc(r.receiver)}</td>
+        <td>${esc(r.warehouse_location)}</td>
+        <td class="col-orange">${esc(r.exit_date)}</td>
+        <td>${esc(r.consumer)}</td>
+        <td>${esc(r.usage_location)}</td>
+        <td>${esc(r.supplier)}</td>
+        <td>${esc(r.description)} ${r.is_deleted ? '<br><small style="color:red;">باطل: ' + esc(r.delete_reason) + '</small>' : ''}</td>
+        <td class="no-print" style="white-space:nowrap;">
+          ${!r.is_deleted && (CURRENT_USER.is_admin || CURRENT_USER.can_edit) ? `<button class="btn btn-soft btn-sm" onclick='editTx(${JSON.stringify(r).replace(/'/g,"&#39;")})'>ویرایش</button>` : ''}
+          ${!r.is_deleted && (CURRENT_USER.is_admin || CURRENT_USER.can_delete) ? `<button class="btn btn-red btn-sm" onclick="voidTx(${r.id})">ابطال</button>` : ''}
+        </td>
+      </tr>
+    `).join("");
+  } catch (e) { toast(e.message, true); }
+}
+
+function editTx(r) {
+  openTab("input");
+  document.getElementById("show-all-fields").checked = true;
+  setTxMode(r.direction || "in");
+  document.getElementById("tx-edit-id").value = r.id;
+  ["item_name","category","quantity","unit","usage_type","deliverer","entry_date","receiver",
+   "warehouse_location","exit_date","consumer","usage_location","supplier","description","due_return_date"].forEach(k => {
+    const el = document.getElementById("f-" + k);
+    if (el) el.value = r[k] ?? "";
+  });
+  toggleLoanReturnField();
+  document.getElementById("tx-submit-btn").textContent = "💾 ذخیره تغییرات سند " + r.doc_code;
+}
+
+async function voidTx(id) {
+  const reason = prompt("علت ابطال این سند را بنویسید (در گزارش امنیتی ثبت می‌شود):");
+  if (reason === null) return;
+  try {
+    await api(`/api/transactions/${id}/void`, { method: "POST", body: { reason } });
+    toast("سند با موفقیت باطل شد");
+    loadTransactions();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function loadStock() {
+  try {
+    const data = await api("/api/stock");
+    const tbody = document.getElementById("stock-table-body");
+    if (!data.items.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="padding:20px;color:var(--muted);">موجودی ثبت نشده است.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.items.map((s, idx) => {
+      const low = (s.min_stock > 0 && s.balance <= s.min_stock) || s.balance < 0;
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td><b>${esc(s.item_name)}</b></td>
+        <td>${esc(s.category)}</td>
+        <td>${esc(s.unit)}</td>
+        <td class="col-green">${s.total_in}</td>
+        <td class="col-orange">${s.total_out}</td>
+        <td><b style="font-size:14px;">${s.balance}</b></td>
+        <td class="no-print">
+          <input type="number" step="any" value="${s.min_stock}" style="width:75px;padding:4px;border:1px solid var(--border);border-radius:7px;text-align:center;"
+                 onchange="saveThreshold('${esc(s.item_name)}', this.value)" />
+        </td>
+        <td><span class="badge ${low ? 'badge-red' : 'badge-green'}">${low ? 'کمبود موجودی' : 'مناسب'}</span></td>
+      </tr>`;
+    }).join("");
+  } catch (e) { toast(e.message, true); }
+}
+
+async function saveThreshold(itemName, val) {
+  try {
+    await api("/api/stock/threshold", { method: "POST", body: { item_name: itemName, min_stock: parseFloat(val) || 0 } });
+    toast("نقطه سفارش ذخیره شد");
+    loadStock();
+  } catch (e) { toast(e.message, true); }
+}
+
+function exportExcel() {
+  downloadWithAuth("/api/excel/export?" + getFilterQueryString(), `Anbar_Report_${TODAY_JALALI.replaceAll("/","-")}.xlsx`);
+}
+
+function printOfficialPDF() {
+  document.getElementById("print-date").textContent = TODAY_JALALI;
+  document.getElementById("print-meta").textContent = `تهیه‌کننده: ${CURRENT_USER.full_name} | انبار: ${document.getElementById("flt-warehouse").value || "همه انبارها"}`;
+  window.print();
+}
+
+// --- Jalali Calendar ---
+function daysInJalaliMonth(jy, jm) {
+  if (jm <= 6) return 31;
+  if (jm <= 11) return 30;
+  // Approximate standard 33-year leap cycle
+  const mod = jy % 33;
+  return [1, 5, 9, 13, 17, 22, 26, 30].includes(mod) ? 30 : 29;
+}
+
+async function loadCalendar() {
+  const prefix = `${String(CAL_YEAR).padStart(4,"0")}/${String(CAL_MONTH).padStart(2,"0")}`;
+  document.getElementById("cal-month-title").textContent = `${JALALI_MONTHS[CAL_MONTH - 1]} ${CAL_YEAR}`;
+  try {
+    CAL_CACHE = await api("/api/calendar?month_prefix=" + encodeURIComponent(prefix));
+    renderCalendarGrid(prefix);
+    selectCalendarDay(CAL_SELECTED.startsWith(prefix) ? CAL_SELECTED : prefix + "/01");
+  } catch (e) { toast(e.message, true); }
+}
+
+function changeCalMonth(delta) {
+  CAL_MONTH += delta;
+  if (CAL_MONTH < 1) { CAL_MONTH = 12; CAL_YEAR--; }
+  if (CAL_MONTH > 12) { CAL_MONTH = 1; CAL_YEAR++; }
+  loadCalendar();
+}
+
+function renderCalendarGrid(prefix) {
+  const grid = document.getElementById("cal-grid");
+  const totalDays = daysInJalaliMonth(CAL_YEAR, CAL_MONTH);
+  let html = ["ش","ی","د","س","چ","پ","ج"].map(d => `<div class="cal-head">${d}</div>`).join("");
+  for (let day = 1; day <= totalDays; day++) {
+    const dStr = `${prefix}/${String(day).padStart(2,"0")}`;
+    const hasIn = CAL_CACHE.tx_markers.some(m => m.date === dStr && m.kind === "in");
+    const hasOut = CAL_CACHE.tx_markers.some(m => m.date === dStr && m.kind === "out");
+    const hasLoan = CAL_CACHE.tx_markers.some(m => m.date === dStr && m.kind === "loan_due");
+    const hasEv = CAL_CACHE.events.some(e => e.event_date === dStr);
+    html += `<div class="cal-day ${dStr === TODAY_JALALI ? 'today' : ''} ${dStr === CAL_SELECTED ? 'selected' : ''}" onclick="selectCalendarDay('${dStr}')">
+      <div class="cal-day-num">${day}</div>
+      <div class="cal-dots">
+        ${hasIn ? '<i class="dot dot-in" title="ورود کالا"></i>' : ''}
+        ${hasOut ? '<i class="dot dot-out" title="خروج کالا"></i>' : ''}
+        ${hasLoan ? '<i class="dot dot-loan" title="سررسید امانی"></i>' : ''}
+        ${hasEv ? '<i class="dot dot-ev" title="رویداد"></i>' : ''}
+      </div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function selectCalendarDay(dStr) {
+  CAL_SELECTED = dStr;
+  document.getElementById("cal-selected-date").textContent = dStr;
+  document.getElementById("ev-date").value = dStr;
+  const evs = CAL_CACHE.events.filter(e => e.event_date === dStr);
+  const mks = CAL_CACHE.tx_markers.filter(m => m.date === dStr);
+  const box = document.getElementById("cal-day-details");
+  let html = "";
+  evs.forEach(e => {
+    html += `<div style="background:#EFF6FF;padding:8px 10px;border-radius:10px;margin-bottom:7px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;">
+      <div><b>📌 ${esc(e.title)}</b> <span class="badge badge-blue">${esc(e.event_type)}</span><br><small>${esc(e.description)}</small></div>
+      <button class="btn btn-red btn-sm" onclick="deleteEvent(${e.id})">✕</button>
+    </div>`;
+  });
+  mks.forEach(m => {
+    const cls = m.kind === "in" ? "badge-green" : (m.kind === "out" ? "badge-orange" : "badge-red");
+    html += `<div style="padding:7px 9px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:12.5px;">
+      <span class="badge ${cls}">${esc(m.doc_code)}</span> ${esc(m.title)}
+    </div>`;
+  });
+  box.innerHTML = html || `<p style="color:var(--muted);font-size:12.5px;">در این روز رویداد یا تراکنشی ثبت نشده است.</p>`;
+}
+
+document.getElementById("event-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/calendar", {
+      method: "POST",
+      body: {
+        title: document.getElementById("ev-title").value,
+        event_date: document.getElementById("ev-date").value,
+        event_type: document.getElementById("ev-type").value,
+        description: document.getElementById("ev-desc").value,
+      }
+    });
+    document.getElementById("ev-title").value = "";
+    document.getElementById("ev-desc").value = "";
+    toast("رویداد ثبت شد");
+    loadCalendar();
+  } catch (err) { toast(err.message, true); }
+});
+
+async function deleteEvent(id) {
+  await api(`/api/calendar/${id}`, { method: "DELETE" });
+  toast("رویداد حذف شد");
+  loadCalendar();
+}
+
+// --- Contacts ---
+async function loadContacts() {
+  const qs = new URLSearchParams({
+    search: document.getElementById("c-search").value,
+    role_type: document.getElementById("c-filter-role").value,
+  });
+  const data = await api("/api/contacts?" + qs.toString());
+  const grid = document.getElementById("contacts-grid");
+  grid.innerHTML = data.items.length ? data.items.map(c => `
+    <div class="mini-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b style="font-size:15px;">${esc(c.full_name)}</b>
+        <span class="badge badge-blue">${esc(c.role_type)}</span>
+      </div>
+      ${c.company_or_team ? `<div style="font-size:12.5px;color:var(--muted);">🏢 ${esc(c.company_or_team)}</div>` : ''}
+      ${c.phone ? `<div style="font-size:13px;font-weight:700;direction:ltr;text-align:right;">📞 ${esc(c.phone)}</div>` : ''}
+      ${c.specialty ? `<div style="font-size:12.5px;">سمت/تخصص: ${esc(c.specialty)}</div>` : ''}
+      ${c.notes ? `<div style="font-size:12px;color:var(--muted);">${esc(c.notes)}</div>` : ''}
+      <div style="margin-top:auto;padding-top:6px;"><button class="btn btn-red btn-sm" onclick="deleteContact(${c.id})">حذف</button></div>
+    </div>
+  `).join("") : `<p style="color:var(--muted);">مخاطبی ثبت نشده است.</p>`;
+}
+
+document.getElementById("contact-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/contacts", {
+      method: "POST",
+      body: {
+        full_name: document.getElementById("c-name").value,
+        role_type: document.getElementById("c-role").value,
+        company_or_team: document.getElementById("c-company").value,
+        phone: document.getElementById("c-phone").value,
+        specialty: document.getElementById("c-spec").value,
+        notes: document.getElementById("c-notes").value,
+      }
+    });
+    e.target.reset();
+    toast("مخاطب ذخیره شد");
+    loadContacts();
+  } catch (err) { toast(err.message, true); }
+});
+
+async function deleteContact(id) {
+  if (!confirm("مخاطب حذف شود؟")) return;
+  await api(`/api/contacts/${id}`, { method: "DELETE" });
+  loadContacts();
+}
+
+// --- Notes ---
+async function loadNotes() {
+  const qs = new URLSearchParams({
+    search: document.getElementById("n-search").value,
+    category: document.getElementById("n-filter-cat").value,
+  });
+  const data = await api("/api/notes?" + qs.toString());
+  document.getElementById("notes-grid").innerHTML = data.items.length ? data.items.map(n => `
+    <div class="mini-card ${n.is_pinned ? 'pinned' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b>${n.is_pinned ? '📌 ' : ''}${esc(n.title)}</b>
+        <span class="badge badge-orange">${esc(n.category)}</span>
+      </div>
+      <div style="font-size:13px;white-space:pre-wrap;line-height:1.7;">${esc(n.content)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;font-size:11px;color:var(--muted);">
+        <span>${esc(n.created_at)}</span>
+        <button class="btn btn-red btn-sm" onclick="deleteNote(${n.id})">حذف</button>
+      </div>
+    </div>
+  `).join("") : `<p style="color:var(--muted);">یادداشتی ثبت نشده است.</p>`;
+}
+
+document.getElementById("note-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/notes", {
+      method: "POST",
+      body: {
+        title: document.getElementById("n-title").value,
+        category: document.getElementById("n-category").value,
+        content: document.getElementById("n-content").value,
+        is_pinned: document.getElementById("n-pinned").checked,
+      }
+    });
+    e.target.reset();
+    toast("یادداشت ثبت شد");
+    loadNotes();
+  } catch (err) { toast(err.message, true); }
+});
+
+async function deleteNote(id) {
+  await api(`/api/notes/${id}`, { method: "DELETE" });
+  loadNotes();
+}
+
+// --- Admin Panel ---
+function switchAdminSub(sub, btn) {
+  document.querySelectorAll("#tab-admin .subtab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  ["users","lists","audit","backup"].forEach(s => {
+    document.getElementById("admin-sub-" + s).style.display = s === sub ? "block" : "none";
+  });
+  if (sub === "audit") loadAuditLogs();
+  if (sub === "lists") renderDropdownManager();
+}
+
+async function loadAdminUsers() {
+  try {
+    const data = await api("/api/admin/users");
+    const tabLabels = Object.fromEntries(TAB_META.map(t => [t.key, t.label.split("- ")[1]]));
+    document.getElementById("admin-users-body").innerHTML = data.items.map(u => `
+      <tr>
+        <td><b>${esc(u.username)}</b></td>
+        <td>${esc(u.full_name)} <small style="color:var(--muted);">(${esc(u.role_title)})</small></td>
+        <td dir="ltr">${esc(u.password)}</td>
+        <td>${u.allowed_tabs.map(t => `<span class="badge badge-blue" style="margin:2px;">${tabLabels[t] || t}</span>`).join("")}</td>
+        <td><span class="badge ${u.is_active ? 'badge-green' : 'badge-red'}">${u.is_active ? 'فعال' : 'غیرفعال'}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-soft btn-sm" onclick='editUser(${JSON.stringify(u).replace(/'/g,"&#39;")})'>ویرایش دسترسی</button>
+          ${u.id !== CURRENT_USER.id ? `<button class="btn btn-red btn-sm" onclick="deleteUser(${u.id})">حذف</button>` : ''}
+        </td>
+      </tr>
+    `).join("");
+  } catch (e) { toast(e.message, true); }
+}
+
+function editUser(u) {
+  document.getElementById("u-id").value = u.id;
+  document.getElementById("u-username").value = u.username;
+  document.getElementById("u-password").value = u.password;
+  document.getElementById("u-fullname").value = u.full_name;
+  document.getElementById("u-role").value = u.role_title;
+  document.getElementById("u-is_admin").checked = u.is_admin;
+  document.getElementById("u-is_active").checked = u.is_active;
+  document.getElementById("u-can_create").checked = u.can_create;
+  document.getElementById("u-can_edit").checked = u.can_edit;
+  document.getElementById("u-can_delete").checked = u.can_delete;
+  document.getElementById("u-can_export").checked = u.can_export;
+  document.getElementById("u-can_manage_lists").checked = u.can_manage_lists;
+  document.querySelectorAll("#u-tabs-grid input[type=checkbox]").forEach(cb => {
+    cb.checked = u.allowed_tabs.includes(cb.value);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetUserForm() {
+  document.getElementById("user-form").reset();
+  document.getElementById("u-id").value = "";
+}
+
+document.getElementById("user-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const uid = document.getElementById("u-id").value;
+  const allowed_tabs = [...document.querySelectorAll("#u-tabs-grid input[type=checkbox]:checked")].map(c => c.value);
+  const payload = {
+    username: document.getElementById("u-username").value,
+    password: document.getElementById("u-password").value,
+    full_name: document.getElementById("u-fullname").value,
+    role_title: document.getElementById("u-role").value,
+    is_admin: document.getElementById("u-is_admin").checked,
+    is_active: document.getElementById("u-is_active").checked,
+    allowed_tabs,
+    can_create: document.getElementById("u-can_create").checked,
+    can_edit: document.getElementById("u-can_edit").checked,
+    can_delete: document.getElementById("u-can_delete").checked,
+    can_export: document.getElementById("u-can_export").checked,
+    can_manage_lists: document.getElementById("u-can_manage_lists").checked,
+  };
+  try {
+    if (uid) await api(`/api/admin/users/${uid}`, { method: "PUT", body: payload });
+    else await api("/api/admin/users", { method: "POST", body: payload });
+    toast("تنظیمات کاربر ذخیره شد");
+    resetUserForm();
+    loadAdminUsers();
+  } catch (err) { toast(err.message, true); }
+});
+
+async function deleteUser(uid) {
+  if (!confirm("این کاربر حذف شود؟")) return;
+  await api(`/api/admin/users/${uid}`, { method: "DELETE" });
+  loadAdminUsers();
+}
+
+function renderDropdownManager() {
+  const key = document.getElementById("dd-list-select").value;
+  const items = DROPDOWNS[key] || [];
+  document.getElementById("dd-chips").innerHTML = items.map(v => `
+    <span class="chip">${esc(v)} <button onclick="deleteDropdownValue('${key}','${esc(v)}')" title="حذف">×</button></span>
+  `).join("");
+}
+
+async function addDropdownValue() {
+  const key = document.getElementById("dd-list-select").value;
+  const inp = document.getElementById("dd-new-value");
+  if (!inp.value.trim()) return;
+  try {
+    DROPDOWNS = await api("/api/dropdowns", { method: "POST", body: { list_key: key, value: inp.value.trim() } });
+    inp.value = "";
+    await loadDropdowns();
+    renderDropdownManager();
+    toast("مورد جدید به لیست اضافه شد");
+  } catch (e) { toast(e.message, true); }
+}
+
+async function deleteDropdownValue(key, val) {
+  try {
+    DROPDOWNS = await api(`/api/dropdowns?list_key=${encodeURIComponent(key)}&value=${encodeURIComponent(val)}`, { method: "DELETE" });
+    await loadDropdowns();
+    renderDropdownManager();
+    toast("از لیست حذف شد");
+  } catch (e) { toast(e.message, true); }
+}
+
+async function loadAuditLogs() {
+  try {
+    const data = await api("/api/admin/audit");
+    document.getElementById("audit-body").innerHTML = data.items.map(a => `
+      <tr>
+        <td dir="ltr">${esc(a.created_at)}</td>
+        <td><b>${esc(a.username)}</b></td>
+        <td>${esc(a.action)}</td>
+        <td>${esc(a.entity)}</td>
+        <td>${esc(a.entity_id)}</td>
+        <td>${esc(a.details)}</td>
+      </tr>
+    `).join("");
+  } catch {}
+}
+
+function downloadBackup() {
+  downloadWithAuth("/api/admin/backup", `anbar_backup_${TODAY_JALALI.replaceAll("/","-")}.db`);
+}
+
+async function restoreBackup() {
+  const inp = document.getElementById("restore-file");
+  if (!inp.files.length) { toast("فایل بکاپ (.db) را انتخاب کنید", true); return; }
+  if (!confirm("با بازیابی بکاپ، اطلاعات فعلی جایگزین می‌شود. ادامه می‌دهید؟")) return;
+  const fd = new FormData();
+  fd.append("file", inp.files[0]);
+  try {
+    const res = await api("/api/admin/restore", { method: "POST", body: fd });
+    toast(res.message);
+    setTimeout(() => location.reload(), 1200);
+  } catch (e) { toast(e.message, true); }
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/static/sw.js").catch(() => {});
+}
+initSession();
+</script>
+</body>
+</html>
